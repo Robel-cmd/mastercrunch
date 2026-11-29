@@ -177,8 +177,7 @@
                     Volver al pedido
                 </button>
                 <button type="submit" form="form-facturacion" class="btn-emitir-factura btn-ui btn-ui--primary"
-                        id="btn-emitir-factura" disabled aria-disabled="true"
-                        title="Disponible cuando el módulo de usuarios esté listo">
+                        id="btn-emitir-factura" disabled aria-disabled="true">
                     Emitir factura
                 </button>
             </footer>

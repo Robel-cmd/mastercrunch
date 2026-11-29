@@ -50,6 +50,86 @@ function actualizarResumenFactura() {
     totalEl.textContent = `${total.toFixed(2)} Lps`;
 }
 
+// Carga las opciones reales de un select del formulario de facturación.
+async function _cargarOpcionesFactura(url, select, idKey, etiqueta, mensajeVacio) {
+    select.dataset.cargando = '1';
+    select.setAttribute('aria-busy', 'true');
+
+    try {
+        const respuesta = await fetch(url, { cache: 'no-store' });
+        const datos = respuesta.ok ? await respuesta.json() : {};
+        const registros = Array.isArray(datos.registros) ? datos.registros : [];
+
+        select.innerHTML = '';
+        const opcionInicial = document.createElement('option');
+        opcionInicial.value = '';
+
+        if (registros.length === 0) {
+            opcionInicial.textContent = mensajeVacio;
+            select.appendChild(opcionInicial);
+            select.disabled = true;
+            select.dataset.cargado = '1';
+            return;
+        }
+
+        opcionInicial.textContent = 'Seleccione…';
+        select.appendChild(opcionInicial);
+
+        registros.forEach((registro) => {
+            const opcion = document.createElement('option');
+            opcion.value = registro[idKey];
+            opcion.textContent = etiqueta(registro);
+            select.appendChild(opcion);
+        });
+
+        select.disabled = false;
+        select.dataset.cargado = '1';
+    } catch (error) {
+        console.error('No se pudieron cargar opciones de facturación:', error);
+        select.innerHTML = '';
+        const opcion = document.createElement('option');
+        opcion.value = '';
+        opcion.textContent = 'No se pudieron cargar los datos';
+        select.appendChild(opcion);
+        select.disabled = true;
+    } finally {
+        select.dataset.cargando = '';
+        select.removeAttribute('aria-busy');
+    }
+}
+
+// Empleados y métodos de pago se leen de la API; nunca se inventan opciones.
+async function cargarDatosFacturacion() {
+    const base = window.API_BASE || '';
+    const metodo = document.getElementById('factura-metodo-pago');
+    const empleado = document.getElementById('factura-empleado');
+    const tareas = [];
+
+    if (base && metodo && metodo.dataset.cargado !== '1' && metodo.dataset.cargando !== '1') {
+        tareas.push(_cargarOpcionesFactura(
+            `${base}/facturacion.php?entity=metodo_pago`,
+            metodo,
+            'id_metodo_pago',
+            (registro) => registro.nombre || `Método ${registro.id_metodo_pago}`,
+            'No hay métodos de pago activos'
+        ));
+    }
+
+    if (base && empleado && empleado.dataset.cargado !== '1' && empleado.dataset.cargando !== '1') {
+        tareas.push(_cargarOpcionesFactura(
+            `${base}/usuario.php?entity=empleado`,
+            empleado,
+            'id_empleado',
+            (registro) => `${registro.nombre || ''} ${registro.apellido || ''}`.trim()
+                || registro.usuario
+                || `Empleado ${registro.id_empleado}`,
+            'No hay empleados activos'
+        ));
+    }
+
+    await Promise.all(tareas);
+}
+
 function renderCarrito() {
     const lista = document.getElementById('lista-pedido');
     if (!lista) return;
@@ -292,6 +372,7 @@ function initCarrito() {
             actualizarResumenFactura();
             vistaPedido.hidden = true;
             vistaFactura.hidden = false;
+            cargarDatosFacturacion();
             if (btnVolver) btnVolver.focus();
         });
     }
