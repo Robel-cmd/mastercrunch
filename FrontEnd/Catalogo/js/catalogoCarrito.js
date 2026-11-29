@@ -1,6 +1,22 @@
 // Carrito del Pedido (lista de productos agregados)
 let _carrito = [];
 
+// Si el pedido se creó pero falló el envío a cocina, se reutiliza ese id al reintentar.
+let _idPedidoCocinaPendiente = null;
+let _snapshotPedidoCocina = null;
+
+// Extrae el id real del catálogo. Los combos llegan con prefijo "c" en el id normalizado.
+function _idRealItem(item, tipo) {
+    if (tipo === 'combo') {
+        const valor = item.id_combo ?? String(item.id || '').replace(/^c/, '');
+        const id = parseInt(valor, 10);
+        return Number.isFinite(id) && id > 0 ? { id_combo: id } : null;
+    }
+
+    const id = parseInt(item.id_producto ?? item.id, 10);
+    return Number.isFinite(id) && id > 0 ? { id_producto: id } : null;
+}
+
 // Resumen visual de la factura: usa solo los datos reales del carrito.
 function actualizarResumenFactura() {
     const lista = document.getElementById('factura-resumen-lista');
@@ -155,6 +171,15 @@ function renderCarrito() {
             : '';
     }
 
+    const btnEnviar = document.getElementById('btn-enviar-cocina');
+    if (btnEnviar) {
+        btnEnviar.disabled = sinItems;
+        btnEnviar.setAttribute('aria-disabled', String(sinItems));
+        btnEnviar.title = sinItems
+            ? 'Agrega al menos un producto a la lista para enviar a cocina'
+            : '';
+    }
+
     if (!_carrito || _carrito.length === 0) {
         lista.innerHTML = `
             <p class="no-results" style="text-align:center; padding:20px; width:100%; color:var(--color-text-secondary);">
@@ -194,10 +219,16 @@ function renderCarrito() {
 function agregarAlCarrito(item, tipo = 'producto') {
     if (!_carrito) _carrito = [];
 
+    const idReal = _idRealItem(item, tipo) || {};
+
     // Si el mismo producto/tipo ya está, solo se suma la cantidad
     const existente = _carrito.find(c => c.nombre === item.nombre && c.tipo === tipo);
     if (existente) {
         existente.cantidad = Math.min(existente.cantidad + 1, 99);
+        if (!existente.id_producto && !existente.id_combo) {
+            existente.id_producto = idReal.id_producto || null;
+            existente.id_combo = idReal.id_combo || null;
+        }
         if (typeof mostrarNotificacion === 'function') {
             mostrarNotificacion(`Cantidad de "${item.nombre}" actualizada a ${existente.cantidad}`, 'success');
         }
@@ -207,7 +238,9 @@ function agregarAlCarrito(item, tipo = 'producto') {
             precio: item.precio,
             cantidad: 1,
             nota: '',
-            tipo: tipo
+            tipo: tipo,
+            id_producto: idReal.id_producto || null,
+            id_combo: idReal.id_combo || null
         });
         if (typeof mostrarNotificacion === 'function') {
             mostrarNotificacion(`Se agregó "${item.nombre}" a la lista`, 'success');
@@ -271,6 +304,164 @@ function abrirDetalleCatalogo(item, tipo) {
     modal.dataset.tipoDetalle = tipo;
 
     if (!modal.open) modal.showModal();
+}
+
+// Envía el carrito a cocina: crea el pedido (precios los fija el servidor) y su orden.
+async function enviarPedidoACocina() {
+    const btn = document.getElementById('btn-enviar-cocina');
+    const base = window.API_BASE || '';
+    const form = document.getElementById('form-facturacion');
+    const empleado = document.getElementById('factura-empleado');
+    const notificar = (mensaje, tipo) => {
+        if (typeof mostrarNotificacion === 'function') mostrarNotificacion(mensaje, tipo);
+    };
+
+    if (!base) {
+        notificar('No se pudo determinar la dirección de la API.', 'error');
+        return;
+    }
+    if (!_carrito || _carrito.length === 0) {
+        notificar('Agrega al menos un producto a la lista para enviar a cocina.', 'error');
+        return;
+    }
+
+    const idEmpleado = parseInt(empleado && empleado.value, 10);
+    if (!Number.isFinite(idEmpleado) || idEmpleado <= 0) {
+        notificar('Seleccione un empleado antes de enviar a cocina.', 'error');
+        if (empleado) empleado.focus();
+        return;
+    }
+
+    const detalles = [];
+    for (const item of _carrito) {
+        const idProducto = parseInt(item.id_producto, 10);
+        const idCombo = parseInt(item.id_combo, 10);
+        const tieneProducto = Number.isFinite(idProducto) && idProducto > 0;
+        const tieneCombo = Number.isFinite(idCombo) && idCombo > 0;
+
+        if (tieneProducto === tieneCombo) {
+            notificar(`"${item.nombre}" no tiene un identificador válido de producto o combo.`, 'error');
+            return;
+        }
+
+        const cantidad = parseInt(item.cantidad, 10);
+        if (!Number.isFinite(cantidad) || cantidad < 1) {
+            notificar(`La cantidad de "${item.nombre}" no es válida.`, 'error');
+            return;
+        }
+
+        detalles.push(tieneProducto
+            ? { id_producto: idProducto, cantidad: cantidad }
+            : { id_combo: idCombo, cantidad: cantidad });
+    }
+
+    const valorCampo = (id) => {
+        const campo = form ? form.querySelector(`#${id}`) : null;
+        return campo && campo.value ? campo.value.trim() : '';
+    };
+
+    // Cada nota conserva el nombre del producto para que cocina sepa a qué ítem corresponde.
+    const notas = _carrito
+        .map(item => {
+            const nota = (item.nota || '').trim();
+            return nota ? `${item.nombre}: ${nota}` : '';
+        })
+        .filter(Boolean);
+    const observacionFormulario = valorCampo('factura-observaciones');
+    const observaciones = [...notas, observacionFormulario].filter(Boolean).join('\n') || null;
+
+    // pedidos.observaciones es varchar(255): se avisa en vez de truncar en silencio.
+    if (observaciones && observaciones.length > 255) {
+        notificar('Las notas superan los 255 caracteres permitidos. Acórtelas antes de enviar a cocina.', 'error');
+        return;
+    }
+
+    // Si el carrito o los datos cambiaron, el pedido creado ya no sirve para reintentar.
+    const snapshotActual = JSON.stringify({
+        idEmpleado: idEmpleado,
+        cliente: valorCampo('factura-cliente'),
+        tipoPedido: valorCampo('factura-tipo-pedido'),
+        observaciones: observaciones,
+        detalles: detalles
+    });
+    if (_idPedidoCocinaPendiente && _snapshotPedidoCocina !== snapshotActual) {
+        _idPedidoCocinaPendiente = null;
+        _snapshotPedidoCocina = null;
+    }
+
+    const textoOriginal = btn ? btn.textContent : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.textContent = 'Enviando…';
+    }
+
+    try {
+        let idPedido = _idPedidoCocinaPendiente;
+
+        if (!idPedido) {
+            const respuesta = await fetch(`${base}/pedido.php?entity=pedido`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id_empleado: idEmpleado,
+                    cliente: valorCampo('factura-cliente') || undefined,
+                    estado: 'pendiente',
+                    tipo_pedido: valorCampo('factura-tipo-pedido') || 'local',
+                    observaciones: observaciones,
+                    detalles: detalles
+                })
+            });
+            const datos = await respuesta.json().catch(() => ({}));
+            if (!respuesta.ok || !datos.id_pedido) {
+                throw new Error(datos.message || 'No se pudo crear el pedido.');
+            }
+            idPedido = parseInt(datos.id_pedido, 10);
+            _idPedidoCocinaPendiente = idPedido;
+            _snapshotPedidoCocina = snapshotActual;
+        }
+
+        const cantidadTotal = detalles.reduce((suma, detalle) => suma + detalle.cantidad, 0);
+        const respuestaCocina = await fetch(`${base}/cocina.php?entity=orden`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id_pedido: idPedido,
+                cantidad: cantidadTotal,
+                estado_cocina: 'pendiente'
+            })
+        });
+        const datosCocina = await respuestaCocina.json().catch(() => ({}));
+        if (!respuestaCocina.ok) {
+            throw new Error(datosCocina.message || 'No se pudo enviar la orden a cocina.');
+        }
+
+        _idPedidoCocinaPendiente = null;
+        _snapshotPedidoCocina = null;
+        _carrito = [];
+        notificar(`Pedido #${idPedido} enviado a cocina.`, 'success');
+
+        const vistaPedido = document.getElementById('vista-pedido');
+        const vistaFactura = document.getElementById('vista-facturacion');
+        if (vistaPedido && vistaFactura) {
+            vistaFactura.hidden = true;
+            vistaPedido.hidden = false;
+            const btnContinuar = document.getElementById('btn-continuar-facturacion');
+            if (btnContinuar) btnContinuar.focus();
+        }
+    } catch (error) {
+        console.error('Error al enviar el pedido a cocina:', error);
+        const mensaje = _idPedidoCocinaPendiente
+            ? `El pedido #${_idPedidoCocinaPendiente} se creó, pero no se pudo enviar a cocina. Inténtelo de nuevo.`
+            : (error.message || 'No se pudo enviar el pedido a cocina.');
+        notificar(mensaje, 'error');
+    } finally {
+        if (btn) {
+            btn.textContent = textoOriginal;
+            btn.removeAttribute('aria-busy');
+        }
+        renderCarrito();
+    }
 }
 
 function initCarrito() {
@@ -391,6 +582,13 @@ function initCarrito() {
     if (formFactura && !formFactura.dataset.bind) {
         formFactura.dataset.bind = '1';
         formFactura.addEventListener('submit', (e) => e.preventDefault());
+    }
+
+    // "Enviar a cocina" → crea el pedido y la orden de cocina con datos reales.
+    const btnEnviarCocina = document.getElementById('btn-enviar-cocina');
+    if (btnEnviarCocina && !btnEnviarCocina.dataset.bind) {
+        btnEnviarCocina.dataset.bind = '1';
+        btnEnviarCocina.addEventListener('click', () => { enviarPedidoACocina(); });
     }
 
     renderCarrito();

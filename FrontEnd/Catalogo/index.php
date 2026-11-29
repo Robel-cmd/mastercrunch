@@ -88,7 +88,7 @@
             </footer>
         </section>
 
-        <!-- Paso 2: facturación (solo visual, sin envío de datos) -->
+        <!-- Paso 2: facturación (emisión pendiente; envío a cocina disponible) -->
         <section class="vista-facturacion" id="vista-facturacion" aria-labelledby="facturacion-titulo" hidden>
             <header class="vista-facturacion__header">
                 <i class='bx bx-receipt'></i>
@@ -175,6 +175,10 @@
             <footer class="acciones-pedido acciones-facturacion">
                 <button type="button" class="btn-volver-pedido btn-ui btn-ui--ghost" id="btn-volver-pedido">
                     Volver al pedido
+                </button>
+                <button type="button" class="btn-enviar-cocina btn-ui btn-ui--secondary" id="btn-enviar-cocina"
+                        disabled aria-disabled="true" title="Agrega al menos un producto a la lista para enviar a cocina">
+                    Enviar a cocina
                 </button>
                 <button type="submit" form="form-facturacion" class="btn-emitir-factura btn-ui btn-ui--primary"
                         id="btn-emitir-factura" disabled aria-disabled="true">

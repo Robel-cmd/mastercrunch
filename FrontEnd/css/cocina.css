@@ -8,9 +8,28 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
-    height: calc(100vh - 160px);
+    height: calc(100vh - 180px);
     align-items: start;
 }
+
+/* Ayuda rápida: cómo se usa el tablero */
+.cocina-ayuda {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background-color: var(--card-background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+.cocina-ayuda i {
+    font-size: 1.1rem;
+    color: var(--primary-color);
+}
+
 body {
     touch-action: manipulation;
 }
@@ -25,6 +44,11 @@ body {
     overflow: hidden;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
+
+/* Franja de color igual a la de las tarjetas de la columna */
+#col-nuevos { border-top: 4px solid var(--btn-third-secondary); }
+#col-preparando { border-top: 4px solid var(--primary-color-btn); }
+#col-listo { border-top: 4px solid var(--positive-color); }
 
 .cocina-column-header {
     display: flex;
@@ -50,32 +74,13 @@ body {
     color: var(--text-color);
     font-size: 0.75rem;
     font-weight: 800;
-    padding: 2px 8px;
-    border-radius: 50px;
-    margin-left: 8px;
-}
-
-/* Botón Preparar todos */
-.btn-preparar-todos {
-    background-color: var(--secondary-color);
-    color: var(--text-color);
-    border: 1px solid var(--primary-color);
-    padding: 6px 12px;
+    padding: 3px 10px;
     border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    margin-left: 8px;
+    white-space: nowrap;
 }
 
-.btn-preparar-todos:hover {
-    background-color: var(--primary-color);
-    color: #fff;
-}
-.cocina-column-header .btn-preparar-todos {
-    padding: 12px 20px;
-    font-size: 1rem;
-}
+/* "Preparar todos" usa el sistema .btn-ui (botones.css) */
 /*Lista*/
 .cocina-list {
     display: flex;
@@ -92,6 +97,15 @@ body {
 .cocina-list::-webkit-scrollbar-thumb {
     background: var(--border-color);
     border-radius: 3px;
+}
+
+/* Estado vacío (sin pedidos reales) */
+.cocina-vacio {
+    margin: auto;
+    padding: 16px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
 }
 
 /*Tarjeta de Pedido*/
@@ -126,7 +140,7 @@ body {
 /* Colores por estado*/
 #list-nuevos .cocina-card { border-left-color: var(--btn-third); } /* Azul */
 #list-preparando .cocina-card { border-left-color: var(--primary-color); } /* Naranja */
-#list-listo .cocina-card { border-left-color: var(--positive-color); opacity: 0.85; } /* Verde */
+#list-listo .cocina-card { border-left-color: var(--positive-color); } /* Verde */
 
 /* Header de la tarjeta*/
 .cocina-card-top {
@@ -152,14 +166,40 @@ body {
     text-transform: uppercase;
 }
 
-/* Tiempo estimado */
+/* Tiempo y cliente */
 .cocina-card-time {
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 8px;
     font-size: 0.75rem;
     color: var(--color-text-secondary);
     padding-bottom: 8px;
     border-bottom: 1px dashed var(--border-color);
+}
+
+.cocina-tiempo {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.cocina-tiempo--alerta {
+    background-color: #fff4e5;
+    border-color: #e8a33d;
+    color: #8a4b00;
+}
+.cocina-tiempo--urgente {
+    background-color: #ffe6e6;
+    border-color: #e04b4b;
+    color: #a80020;
 }
 
 /* Lista de items*/
@@ -173,23 +213,32 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     color: var(--text-color);
     font-weight: 600;
+}
+.cocina-item + .cocina-item {
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-color);
 }
 
 .cocina-item-qty {
     background-color: var(--background-color);
     border: 1px solid var(--border-color);
     color: var(--text-color);
-    font-size: 0.75rem;
+    font-size: 0.82rem;
     font-weight: 800;
-    min-width: 28px;
-    height: 24px;
+    min-width: 34px;
+    height: 28px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
+    border-radius: 5px;
+}
+
+.cocina-item-nombre {
+    line-height: 1.25;
 }
 
 /* Comentario de una línea del pedido */
@@ -200,39 +249,33 @@ body {
     color: var(--color-text-secondary);
 }
 
-/* Observaciones generales del pedido */
+/* Notas del pedido (una por línea) */
+.cocina-card-notas__titulo {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+}
 .cocina-card-nota {
     margin: 0;
-    font-size: 0.75rem;
-    color: var(--primary-color);
+    white-space: pre-line;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--text-color);
     background-color: var(--background-color);
     border-left: 3px solid var(--primary-color);
     border-radius: 4px;
     padding: 6px 8px;
 }
 
-/* Footer de la tarjeta*/
+/* Pie de acción: usa .btn-ui para colores y estados */
 .cocina-card-action {
-    margin-top: 8px;
-    background-color: var(--background-color);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: 8px;
-    text-align: center;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--color-text-secondary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: all 0.2s ease;
+    width: 100%;
+    margin-top: 4px;
 }
-
-/* Cambio de color del footer*/
-#list-nuevos .cocina-card-action { color: var(--btn-third-secondary); }
-#list-preparando .cocina-card-action { color: var(--primary-color-btn); }
-#list-listo .cocina-card-action { color: var(--positive-color); }
 /* Efecto hold*/
 .cocina-card.presionando {
     transform: scale(0.96);
@@ -271,10 +314,6 @@ body {
         flex-wrap: wrap;
         gap: 8px;
     }
-    .cocina-column-header .btn-preparar-todos {
-        padding: 8px 12px;
-        font-size: 0.8rem;
-    }
     .cocina-list {
         padding: 12px;
         gap: 10px;
@@ -295,10 +334,6 @@ body {
     .cocina-item-qty {
         min-width: 26px;
         height: 22px;
-    }
-    .cocina-card-action {
-        padding: 10px 6px;
-        font-size: 0.7rem;
     }
 }
 
@@ -334,9 +369,6 @@ body {
     }
     .cocina-column-header .btn-preparar-todos {
         width: 100%;
-        padding: 10px;
-        font-size: 0.85rem;
-        text-align: center;
     }
     .cocina-list {
         padding: 10px;
@@ -364,9 +396,7 @@ body {
     .cocina-item-comentario {
         margin-left: 34px;
     }
-    .cocina-card-action {
-        padding: 12px 8px;
+    .cocina-board .cocina-card-action {
         min-height: 44px;
-        font-size: 0.8rem;
     }
 }
