@@ -388,7 +388,7 @@
     top: 1rem;
 }
 
-.resumen-pedidos-agregados > header {
+.vista-pedido > header {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -398,12 +398,12 @@
     flex-shrink: 0;
 }
 
-.resumen-pedidos-agregados > header i {
+.vista-pedido > header i {
     font-size: 1.3rem;
     color: var(--primary-color);
 }
 
-.resumen-pedidos-agregados > header h2 {
+.vista-pedido > header h2 {
     font-size: 1rem;
     font-weight: 700;
     color: var(--text-color);
