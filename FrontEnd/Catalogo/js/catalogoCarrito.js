@@ -1,15 +1,86 @@
 // Carrito del Pedido (lista de productos agregados)
 let _carrito = [];
 
+// Resumen visual de la factura: usa solo los datos reales del carrito.
+function actualizarResumenFactura() {
+    const lista = document.getElementById('factura-resumen-lista');
+    const contador = document.getElementById('factura-resumen-count');
+    const subtotalEl = document.getElementById('factura-subtotal');
+    const isvEl = document.getElementById('factura-isv');
+    const totalEl = document.getElementById('factura-total');
+    if (!lista || !contador || !subtotalEl || !isvEl || !totalEl) return;
+
+    lista.innerHTML = '';
+    let subtotal = 0;
+
+    if (!_carrito || _carrito.length === 0) {
+        const vacio = document.createElement('p');
+        vacio.className = 'factura-resumen__vacio';
+        vacio.textContent = 'Agrega productos desde el catálogo';
+        lista.appendChild(vacio);
+    } else {
+        _carrito.forEach((item) => {
+            const fila = document.createElement('li');
+            fila.className = 'factura-resumen__item';
+
+            const nombre = document.createElement('span');
+            nombre.textContent = `${item.nombre} x${item.cantidad}`;
+
+            const precio = document.createElement('span');
+            const valor = parseFloat(item.precio);
+            precio.textContent = Number.isFinite(valor)
+                ? `${(valor * item.cantidad).toFixed(2)} Lps`
+                : '—';
+
+            fila.append(nombre, precio);
+            lista.appendChild(fila);
+
+            if (Number.isFinite(valor)) subtotal += valor * item.cantidad;
+        });
+    }
+
+    const subtotalFinal = Math.round(subtotal * 100) / 100;
+    const isv = Math.round(subtotalFinal * 0.15 * 100) / 100;
+    const total = Math.round((subtotalFinal + isv) * 100) / 100;
+    const cantidad = _carrito ? _carrito.length : 0;
+
+    contador.textContent = `${cantidad} ${cantidad === 1 ? 'producto' : 'productos'}`;
+    subtotalEl.textContent = `${subtotalFinal.toFixed(2)} Lps`;
+    isvEl.textContent = `${isv.toFixed(2)} Lps`;
+    totalEl.textContent = `${total.toFixed(2)} Lps`;
+}
+
 function renderCarrito() {
     const lista = document.getElementById('lista-pedido');
     if (!lista) return;
+
+    // Las acciones sobre la lista requieren al menos un ítem.
+    const sinItems = !_carrito || _carrito.length === 0;
+
+    const btnBorrar = document.querySelector('.btn-borrar');
+    if (btnBorrar) {
+        btnBorrar.disabled = sinItems;
+        btnBorrar.setAttribute('aria-disabled', String(sinItems));
+        btnBorrar.title = sinItems
+            ? 'No hay productos en la lista para borrar'
+            : '';
+    }
+
+    const btnContinuar = document.getElementById('btn-continuar-facturacion');
+    if (btnContinuar) {
+        btnContinuar.disabled = sinItems;
+        btnContinuar.setAttribute('aria-disabled', String(sinItems));
+        btnContinuar.title = sinItems
+            ? 'Agrega al menos un producto a la lista para facturar'
+            : '';
+    }
 
     if (!_carrito || _carrito.length === 0) {
         lista.innerHTML = `
             <p class="no-results" style="text-align:center; padding:20px; width:100%; color:var(--color-text-secondary);">
                 Agrega productos desde el catálogo
             </p>`;
+        actualizarResumenFactura();
         return;
     }
 
@@ -37,6 +108,7 @@ function renderCarrito() {
     });
 
     lista.innerHTML = html;
+    actualizarResumenFactura();
 }
 
 function agregarAlCarrito(item, tipo = 'producto') {
@@ -174,6 +246,12 @@ function initCarrito() {
         btnBorrar.dataset.bind = '1';
         const modalBorrar = document.getElementById('warning-modal-borrar-lista');
         btnBorrar.addEventListener('click', () => {
+            if (!_carrito || _carrito.length === 0) {
+                if (typeof mostrarNotificacion === 'function') {
+                    mostrarNotificacion('No hay productos en la lista para borrar.', 'error');
+                }
+                return;
+            }
             if (modalBorrar && !modalBorrar.open) modalBorrar.showModal();
         });
     }
@@ -186,27 +264,52 @@ function initCarrito() {
     }
     if (btnConfirmarBorrar && modalBorrar) {
         btnConfirmarBorrar.addEventListener('click', () => {
+            if (!_carrito || _carrito.length === 0) {
+                if (modalBorrar.open) modalBorrar.close();
+                return;
+            }
             _carrito = [];
             renderCarrito();
             if (modalBorrar.open) modalBorrar.close();
         });
     }
 
-    // Botón "Facturar" → mensaje visual (sin funcionalidad por ahora)
-    const btnFacturar = document.querySelector('.btn-facturar');
-    const modalFacturar = document.getElementById('modal-confirmacion-facturar');
-    if (btnFacturar && modalFacturar && !btnFacturar.dataset.bind) {
-        btnFacturar.dataset.bind = '1';
-        btnFacturar.addEventListener('click', () => {
-            if (!modalFacturar.open) modalFacturar.showModal();
+    // "Continuar a facturación" → cambia de vista dentro del mismo aside
+    const vistaPedido = document.getElementById('vista-pedido');
+    const vistaFactura = document.getElementById('vista-facturacion');
+    const btnContinuar = document.getElementById('btn-continuar-facturacion');
+    const btnVolver = document.getElementById('btn-volver-pedido');
+
+    if (btnContinuar && vistaPedido && vistaFactura && !btnContinuar.dataset.bind) {
+        btnContinuar.dataset.bind = '1';
+        btnContinuar.addEventListener('click', () => {
+            if (!_carrito || _carrito.length === 0) {
+                if (typeof mostrarNotificacion === 'function') {
+                    mostrarNotificacion('Agrega al menos un producto a la lista para facturar.', 'error');
+                }
+                return;
+            }
+            actualizarResumenFactura();
+            vistaPedido.hidden = true;
+            vistaFactura.hidden = false;
+            if (btnVolver) btnVolver.focus();
         });
     }
 
-    const btnAceptarFacturar = document.getElementById('aceptar-modal-facturar');
-    if (btnAceptarFacturar && modalFacturar) {
-        btnAceptarFacturar.addEventListener('click', () => {
-            if (modalFacturar.open) modalFacturar.close();
+    if (btnVolver && btnContinuar && vistaPedido && vistaFactura && !btnVolver.dataset.bind) {
+        btnVolver.dataset.bind = '1';
+        btnVolver.addEventListener('click', () => {
+            vistaFactura.hidden = true;
+            vistaPedido.hidden = false;
+            btnContinuar.focus();
         });
+    }
+
+    // El formulario es solo visual: evitar recargar la página con Enter.
+    const formFactura = document.getElementById('form-facturacion');
+    if (formFactura && !formFactura.dataset.bind) {
+        formFactura.dataset.bind = '1';
+        formFactura.addEventListener('submit', (e) => e.preventDefault());
     }
 
     renderCarrito();

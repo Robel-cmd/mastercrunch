@@ -1,0 +1,279 @@
+/* =========================================================
+   Facturación (solo visual)
+   Se muestra dentro del mismo aside del pedido, sin modal ni
+   ventana nueva. No consume datos de API todavía.
+   ========================================================= */
+
+.vista-pedido,
+.vista-facturacion {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.vista-pedido[hidden],
+.vista-facturacion[hidden] {
+    display: none;
+}
+
+/* ---------- Cabecera del paso ---------- */
+
+.vista-facturacion__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 15px;
+    flex-shrink: 0;
+}
+
+.vista-facturacion__header > i {
+    font-size: 1.3rem;
+    color: var(--primary-color);
+}
+
+.vista-facturacion__cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.vista-facturacion__header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.pasos-indicador {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.pasos-indicador__paso--hecho {
+    color: var(--color-text-secondary);
+}
+
+.pasos-indicador__separador {
+    color: var(--border-color);
+}
+
+.pasos-indicador__paso--actual {
+    color: var(--primary-color);
+}
+
+/* ---------- Cuerpo con scroll ---------- */
+
+.vista-facturacion__body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.vista-facturacion__body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.vista-facturacion__body::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+/* ---------- Resumen plegable del pedido ---------- */
+
+.factura-resumen {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--card-background-color);
+    padding: 10px 12px;
+}
+
+.factura-resumen > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.factura-resumen > summary::-webkit-details-marker {
+    display: none;
+}
+
+.factura-resumen > summary::after {
+    content: '\203A';
+    color: var(--color-text-secondary);
+    transform: rotate(90deg);
+    transition: transform 0.2s ease;
+}
+
+.factura-resumen[open] > summary::after {
+    transform: rotate(-90deg);
+}
+
+.factura-resumen__count {
+    margin-left: auto;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+.factura-resumen__lista {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 12rem;
+    overflow-y: auto;
+}
+
+.factura-resumen__item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--text-color);
+}
+
+.factura-resumen__item span:last-child {
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+.factura-resumen__vacio {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+}
+
+/* ---------- Formulario ---------- */
+
+.factura-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.factura-form__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.campo__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.campo__label small {
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--card-background-color);
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 0.78rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campo textarea {
+    resize: vertical;
+    min-height: 3rem;
+}
+
+.campo input::placeholder,
+.campo textarea::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 0.7;
+}
+
+.campo input:focus-visible,
+.campo select:focus-visible,
+.campo textarea:focus-visible {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(255, 89, 0, 0.14);
+}
+
+.campo select:disabled {
+    color: var(--color-text-secondary);
+    cursor: not-allowed;
+}
+
+/* ---------- Totales ---------- */
+
+.factura-totales {
+    border-top: 1px solid var(--border-color);
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.factura-totales__fila {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+}
+
+.factura-totales__fila--total {
+    padding-top: 6px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.factura-aviso {
+    margin: 0;
+    font-size: 0.7rem;
+    color: var(--color-text-secondary);
+}
+
+/* ---------- Pie de acciones ---------- */
+
+.acciones-facturacion .btn-ui {
+    flex: 1;
+}
+
+@media (max-width: 768px) {
+    .factura-form__grid {
+        gap: 8px;
+    }
+}
