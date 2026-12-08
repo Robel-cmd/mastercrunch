@@ -63,21 +63,129 @@
         </div>
     </section>
 
-    <!-- Columna derecha: Resumen del pedido -->
-    <aside class="resumen-pedidos-agregados">
-        <header>
-            <i class='bx bx-cart-alt'></i>
-            <h2>Lista de productos agregados</h2>
-        </header>
+    <!-- Columna derecha: Resumen del pedido / Facturación -->
+    <aside class="resumen-pedidos-agregados" id="resumen-pedidos">
+        <!-- Paso 1: pedido -->
+        <section class="vista-pedido" id="vista-pedido" aria-labelledby="pedido-titulo">
+            <header>
+                <i class='bx bx-cart-alt'></i>
+                <h2 id="pedido-titulo">Lista de productos agregados</h2>
+            </header>
 
-        <div class="lista-pedido" id="lista-pedido">
-            <!-- Los productos agregados se renderizan dinámicamente aquí -->
-        </div>
+            <div class="lista-pedido" id="lista-pedido">
+                <!-- Los productos agregados se renderizan dinámicamente aquí -->
+            </div>
 
-        <footer class="acciones-pedido">
-            <button class="btn-borrar btn-ui btn-ui--secondary">Borrar lista</button>
-            <button class="btn-facturar btn-ui btn-ui--tertiary">Facturar pedido</button>
-        </footer>
+            <footer class="acciones-pedido">
+                <button type="button" class="btn-borrar btn-ui btn-ui--secondary"
+                        disabled aria-disabled="true" title="No hay productos en la lista para borrar">
+                    Borrar lista
+                </button>
+                <button type="button" class="btn-facturar btn-ui btn-ui--tertiary" id="btn-continuar-facturacion"
+                        disabled aria-disabled="true" title="Agrega al menos un producto a la lista para facturar">
+                    Continuar a facturación
+                </button>
+            </footer>
+        </section>
+
+        <!-- Paso 2: facturación (emisión pendiente; envío a cocina disponible) -->
+        <section class="vista-facturacion" id="vista-facturacion" aria-labelledby="facturacion-titulo" hidden>
+            <header class="vista-facturacion__header">
+                <i class='bx bx-receipt'></i>
+                <div class="vista-facturacion__cabecera">
+                    <div class="pasos-indicador" aria-label="Paso 2 de 2">
+                        <span class="pasos-indicador__paso pasos-indicador__paso--hecho">1 Pedido</span>
+                        <span class="pasos-indicador__separador" aria-hidden="true">›</span>
+                        <span class="pasos-indicador__paso pasos-indicador__paso--actual" aria-current="step">2 Facturación</span>
+                    </div>
+                    <h2 id="facturacion-titulo">Datos de facturación</h2>
+                </div>
+            </header>
+
+            <div class="vista-facturacion__body">
+                <details class="factura-resumen" id="factura-resumen">
+                    <summary>
+                        <span>Resumen del pedido</span>
+                        <span class="factura-resumen__count" id="factura-resumen-count">0 productos</span>
+                    </summary>
+                    <ul class="factura-resumen__lista" id="factura-resumen-lista"></ul>
+                </details>
+
+                <form class="factura-form" id="form-facturacion" novalidate>
+                    <div class="factura-form__grid">
+                        <label class="campo" for="factura-cliente">
+                            <span class="campo__label">Cliente <small>(opcional)</small></span>
+                            <input type="text" id="factura-cliente" name="cliente" placeholder="Nombre del cliente" autocomplete="off">
+                        </label>
+
+                        <label class="campo" for="factura-tipo-pedido">
+                            <span class="campo__label">Tipo de pedido</span>
+                            <select id="factura-tipo-pedido" name="tipo_pedido">
+                                <option value="local">Local</option>
+                                <option value="domicilio">Domicilio</option>
+                                <option value="para_llevar">Para llevar</option>
+                            </select>
+                        </label>
+
+                        <label class="campo" for="factura-empleado">
+                            <span class="campo__label">Empleado</span>
+                            <select id="factura-empleado" name="id_empleado" disabled>
+                                <option value="">Seleccione un empleado</option>
+                            </select>
+                        </label>
+
+                        <label class="campo" for="factura-metodo-pago">
+                            <span class="campo__label">Método de pago</span>
+                            <select id="factura-metodo-pago" name="id_metodo_pago" disabled>
+                                <option value="">Seleccione un método de pago</option>
+                            </select>
+                        </label>
+
+                        <label class="campo" for="factura-rtn">
+                            <span class="campo__label">RTN <small>(opcional)</small></span>
+                            <input type="text" id="factura-rtn" name="rtn_cliente" placeholder="0000-0000-000000" inputmode="numeric">
+                        </label>
+
+                        <label class="campo campo--full" for="factura-observaciones">
+                            <span class="campo__label">Observaciones <small>(opcional)</small></span>
+                            <textarea id="factura-observaciones" name="observaciones" rows="2" placeholder="Notas de la factura"></textarea>
+                        </label>
+                    </div>
+
+                    <section class="factura-totales" aria-label="Totales de la factura">
+                        <div class="factura-totales__fila">
+                            <span>Subtotal</span>
+                            <span id="factura-subtotal">0.00 Lps</span>
+                        </div>
+                        <div class="factura-totales__fila">
+                            <span>ISV (15%)</span>
+                            <span id="factura-isv">0.00 Lps</span>
+                        </div>
+                        <div class="factura-totales__fila factura-totales__fila--total">
+                            <span>Total</span>
+                            <span id="factura-total">0.00 Lps</span>
+                        </div>
+                    </section>
+
+                    <p class="factura-aviso" id="factura-aviso" role="status">
+                    </p>
+                </form>
+            </div>
+
+            <footer class="acciones-pedido acciones-facturacion">
+                <button type="button" class="btn-volver-pedido btn-ui btn-ui--ghost" id="btn-volver-pedido">
+                    Volver al pedido
+                </button>
+                <button type="button" class="btn-enviar-cocina btn-ui btn-ui--secondary" id="btn-enviar-cocina"
+                        disabled aria-disabled="true" title="Agrega al menos un producto a la lista para enviar a cocina">
+                    Enviar a cocina
+                </button>
+                <button type="submit" form="form-facturacion" class="btn-emitir-factura btn-ui btn-ui--primary"
+                        id="btn-emitir-factura" disabled aria-disabled="true">
+                    Emitir factura
+                </button>
+            </footer>
+        </section>
     </aside>
 </div>
 
@@ -99,23 +207,6 @@
         <div>
             <button class="cancelar-desactivar btn-ui btn-ui--ghost btn-ui--lg" id="cancelar-borrar-lista">No, regresar</button>
             <button class="confirmar-desactivar btn-ui btn-ui--secondary btn-ui--lg" id="confirmar-borrar-lista">Sí, borrar</button>
-        </div>
-    </section>
-</dialog>
-
-<!-- Facturar (solo visual por ahora) -->
-<dialog class="warning-modal" id="modal-confirmacion-facturar">
-    <header class="check-tittle warning">
-        <div class="conteiner-icon warning">
-            <i class='bx bx-receipt'></i>
-        </div>
-    </header>
-    <section class="content-priority">
-        <p class="description-priority">
-            Facturar estará disponible próximamente.
-        </p>
-        <div>
-            <button class="confirmar-desactivar btn-ui btn-ui--tertiary btn-ui--lg" id="aceptar-modal-facturar">Aceptar</button>
         </div>
     </section>
 </dialog>

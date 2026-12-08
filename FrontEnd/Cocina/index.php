@@ -3,6 +3,11 @@
     <h4>Gestión de pedidos.</h4>
 </header>
 
+<div class="cocina-ayuda" role="note">
+    <i class='bx bx-info-circle'></i>
+    <span>Mantén para avanzar · Toca en Completado para devolver</span>
+</div>
+
 <div class="cocina-board">
     
     <!--NUEVAS ÓRDENES -->
