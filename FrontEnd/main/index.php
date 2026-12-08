@@ -28,6 +28,7 @@ $base_url = ($pos !== false) ? substr($script_path, 0, $pos) . '/FrontEnd' : '';
     <link rel="stylesheet" href="<?php echo $base_url; ?>/css/botones.css">
     <link rel="stylesheet" href="<?php echo $base_url; ?>/css/tarjetasCatalogo.css">
     <link rel="stylesheet" href="<?php echo $base_url; ?>/css/facturacion.css">
+    <link rel="stylesheet" href="<?php echo $base_url; ?>/css/metas.css">
 </head>
 <body>
     <div class="menu-btn sidebar-btn" id="sidebar-btn" aria-expanded="false">
@@ -192,6 +193,8 @@ $base_url = ($pos !== false) ? substr($script_path, 0, $pos) . '/FrontEnd' : '';
     <script src="<?php echo $base_url; ?>/Catalogo/js/catalogoCarrito.js"></script>
         <!-- Cocina -->
     <script src="<?php echo $base_url; ?>/Cocina/js/cocina.js"></script>
+        <!-- Metas -->
+    <script src="<?php echo $base_url; ?>/Metas/js/metas.js"></script>
 
 </body>
 </html>

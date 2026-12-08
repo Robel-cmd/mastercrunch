@@ -1,0 +1,571 @@
+/* =========================================================
+   Metas
+   Vista de metas diarias con datos reales de meta.php?entity=meta.
+   Usa los tokens globales para respetar modo claro/oscuro y el
+   sistema de botones .btn-ui de botones.css.
+   ========================================================= */
+
+.meta-header h1,
+.meta-header h4 {
+    color: var(--text-color);
+}
+
+.meta-toolbar {
+    gap: 0.75rem;
+}
+
+.meta-fecha {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+}
+
+.meta-fecha input,
+.meta-modal-fecha input {
+    min-height: 2.1875rem;
+    padding: 0 0.625rem;
+    background-color: var(--card-background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    color: var(--text-color);
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+}
+
+.meta-fecha input:focus-visible,
+.meta-modal-fecha input:focus-visible,
+.meta-producto-row input:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+}
+
+body.dark-mode .meta-fecha input,
+body.dark-mode .meta-modal-fecha input,
+body.dark-mode .meta-producto-row input {
+    color-scheme: dark;
+}
+
+/* ---------- Estados de carga / error ---------- */
+
+.meta-estado {
+    margin-bottom: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.meta-estado[hidden] {
+    display: none;
+}
+
+.meta-estado--info {
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+}
+
+.meta-estado--error {
+    background-color: var(--negative-background-color);
+    color: var(--negative-color);
+    border: 1px solid var(--negative-border-color);
+}
+
+/* ---------- KPIs ---------- */
+
+.meta-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.meta-kpi {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.875rem;
+    background-color: var(--card-background-color);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--primary-color);
+    border-radius: 0.5rem;
+}
+
+.meta-kpi__icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    background-color: var(--secondary-color);
+    border-radius: 0.5rem;
+    color: var(--primary-color);
+}
+
+.meta-kpi__icono i {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.meta-kpi__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.meta-kpi__etiqueta {
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.meta-kpi__valor {
+    font-family: var(--font-ui);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-color);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Tabla ---------- */
+
+.meta-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+}
+
+.meta-table {
+    width: 100%;
+    min-width: 60rem;
+    border-collapse: collapse;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--text-color);
+}
+
+.meta-table th,
+.meta-table td {
+    padding: 0.7rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--table-border-cell);
+    vertical-align: middle;
+}
+
+.meta-table th {
+    background-color: var(--table-head);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.meta-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.meta-table tbody tr:hover {
+    background-color: var(--card-background-color);
+}
+
+.meta-producto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 12rem;
+}
+
+.meta-producto__nombre {
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.meta-producto__id {
+    font-size: 0.68rem;
+    color: var(--color-text-secondary);
+}
+
+.meta-numero {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.meta-progreso {
+    width: 9rem;
+    max-width: 100%;
+    height: 0.5rem;
+    background-color: var(--border-color);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.meta-progreso__barra {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+.meta-progreso__barra--alto {
+    background-color: var(--positive-color);
+}
+
+.meta-progreso__barra--medio {
+    background-color: var(--primary-color);
+}
+
+.meta-progreso__barra--bajo {
+    background-color: var(--negative-color);
+}
+
+.meta-porcentaje {
+    display: inline-block;
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.meta-estado-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.22rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.meta-estado-chip--alto {
+    background-color: var(--positive-background-color);
+    border-color: var(--positive-color);
+    color: var(--positive-color);
+}
+
+.meta-estado-chip--medio {
+    background-color: var(--secondary-color);
+    border-color: var(--primary-color);
+    color: var(--text-color);
+}
+
+.meta-estado-chip--bajo {
+    background-color: var(--negative-background-color);
+    border-color: var(--negative-color);
+    color: var(--negative-color);
+}
+
+.meta-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    white-space: nowrap;
+}
+
+.meta-acciones .btn-ui {
+    min-height: 2rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+}
+
+.meta-vacio {
+    padding: 1.25rem;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+
+/* ---------- Historial ---------- */
+
+.meta-historial {
+    display: grid;
+    gap: 0.75rem;
+    font-family: var(--font-ui);
+}
+
+.meta-historial__dia {
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    background-color: var(--card-background-color);
+    overflow: hidden;
+}
+
+.meta-historial__dia summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 0.875rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.meta-historial__dia summary::-webkit-details-marker {
+    display: none;
+}
+
+.meta-historial__dia summary i {
+    font-size: 1rem;
+    color: var(--primary-color);
+}
+
+.meta-historial__fecha {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.meta-historial__cantidad {
+    margin-left: auto;
+    font-size: 0.68rem;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+.meta-historial__lista {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.meta-historial__fila {
+    display: grid;
+    /* Anchos fijos para estado y porcentaje: así una etiqueta larga
+       (p. ej. "Sin ventas/Nulo") no desplaza el resto de columnas. */
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 8.5rem 5rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.72rem;
+    color: var(--text-color);
+}
+
+.meta-historial__fila > * {
+    min-width: 0;
+}
+
+.meta-historial__producto {
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.meta-historial__meta,
+.meta-historial__ventas,
+.meta-historial__porcentaje {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.meta-historial__porcentaje {
+    text-align: right;
+}
+
+.meta-historial__fila .meta-estado-chip {
+    justify-self: stretch;
+}
+
+/* ---------- Modal de configuración ---------- */
+
+.meta-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(34rem, calc(100% - 2rem));
+    max-height: 88vh;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: 16px;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    animation: modalScaleUp 0.3s ease-in-out;
+    z-index: 1000;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.meta-modal::-webkit-scrollbar {
+    width: 6px;
+}
+
+.meta-modal::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.meta-modal::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+}
+
+.meta-modal::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+}
+
+.meta-modal .modal-title {
+    color: var(--text-color);
+}
+
+.meta-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.meta-modal-fecha {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--text-color);
+}
+
+.meta-modal-ayuda {
+    margin: 0.5rem 0 0.875rem;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+}
+
+.meta-productos {
+    max-height: 45vh;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.meta-productos::-webkit-scrollbar {
+    width: 6px;
+}
+
+.meta-productos::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.meta-productos::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+}
+
+.meta-productos::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-text-secondary);
+}
+
+.meta-producto-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--text-color);
+}
+
+.meta-producto-row:last-child {
+    border-bottom: 0;
+}
+
+.meta-producto-row:hover {
+    background-color: var(--card-background-color);
+}
+
+.meta-producto-row__nombre {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.meta-producto-row input {
+    width: 7rem;
+    flex-shrink: 0;
+    min-height: 2.2rem;
+    padding: 0.3rem 0.5rem;
+    background-color: var(--card-background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    color: var(--text-color);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+}
+
+.meta-modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+    .meta-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .meta-toolbar .seccion__titulo {
+        flex: 1 1 100%;
+    }
+
+    .meta-fecha,
+    .meta-toolbar .seccion__acciones {
+        flex: 1 1 0;
+    }
+
+    .meta-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .meta-historial__fila {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 0.35rem;
+    }
+
+    .meta-historial__producto {
+        grid-column: 1 / -1;
+    }
+
+    .meta-historial__ventas,
+    .meta-historial__porcentaje {
+        text-align: right;
+    }
+
+    .meta-historial__fila .meta-estado-chip {
+        justify-self: start;
+    }
+
+    .meta-modal-acciones {
+        flex-direction: column-reverse;
+    }
+
+    .meta-modal-acciones .btn-ui {
+        width: 100%;
+    }
+}

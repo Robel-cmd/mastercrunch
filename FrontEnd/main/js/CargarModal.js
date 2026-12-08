@@ -53,4 +53,11 @@ function cargarModales() {
         '#btn-close-combos',
         '#btn-cancel-combos'
     );
+
+    // Cerrar al tocar fuera del modal (en el backdrop).
+    document.querySelectorAll('dialog.modal').forEach((modal) => {
+        modal.addEventListener('click', (evento) => {
+            if (evento.target === modal && modal.open) modal.close();
+        });
+    });
 }

@@ -239,10 +239,6 @@ INSERT INTO `permisos` (`clave`, `descripcion`) VALUES
 INSERT INTO `rol_permiso` (`id_rol`, `id_permiso`)
 SELECT 1, `id_permiso` FROM `permisos`;
 
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-
 -- Cambios en la tabla factura_detalle 25/11/2026
 -- 1. Permitir nulos en id_producto
 ALTER TABLE `factura_detalle`

@@ -87,6 +87,7 @@
 
         <header class="modal-header">
             <h2 class="modal-title">Agregar nueva categoria</h2>
+            <span class="modal-header__descripcion">Completa los datos para registrar la categoría.</span>
             <button class="modal-close" id="btn-close-category">X</button>
         </header>
         
@@ -115,6 +116,7 @@
 <dialog class="modal" id="modal-categoria-editar">
     <header class="modal-header">
         <h2 class="modal-title">Editar categoria</h2>
+        <span class="modal-header__descripcion">Actualiza los datos de la categoría seleccionada.</span>
         <button class="modal-close" id="btn-close-category-editar">X</button>
     </header>
     <section class="modal-content">
@@ -144,6 +146,7 @@
 
     <header class="modal-header">
         <h2 class="modal-title">Agregar nuevo combo</h2>
+        <span class="modal-header__descripcion">Arma un paquete con varios productos.</span>
         <button class="modal-close" id="btn-close-combos">X</button>
     </header>
     
@@ -172,7 +175,7 @@
                     
                         <div style="margin-bottom: 10px;">
                             <span>Filtrar producto</span>
-                            <input type="text" id="filtro-productos-modal" placeholder="Escribe para buscar producto..." style="width: 100%; padding: 6px; box-sizing: border-box;">
+                            <input type="text" id="filtro-productos-modal" placeholder="Escribe para buscar producto...">
                         </div>
 
                     <div>
@@ -213,6 +216,7 @@
 
     <header class="modal-header">
         <h2 class="modal-title">editar combo</h2>
+        <span class="modal-header__descripcion">Ajusta los productos y el precio del combo.</span>
         <button class="modal-close" id="btn-close-combos-edit">X</button>
     </header>
     
@@ -241,7 +245,7 @@
                     
                         <div style="margin-bottom: 10px;">
                             <span>Filtrar producto</span>
-                            <input type="text" id="filtro-productos-modal-edit" placeholder="Escribe para buscar producto..." style="width: 100%; padding: 6px; box-sizing: border-box;">
+                            <input type="text" id="filtro-productos-modal-edit" placeholder="Escribe para buscar producto...">
                         </div>
 
                     <div>
@@ -285,6 +289,7 @@
 <dialog class="modal" id="modalViewImg">
     <header class="modal-header">
         <h2 class="modal-title">Vista previa de imagen</h2>
+        <span class="modal-header__descripcion">Imagen del registro seleccionado.</span>
     </header>
     <section class="contentPreviewImage">
         <img id="img-preview-content" src="" alt="Vista previa" class="imagePreview">
@@ -389,6 +394,7 @@
 
         <header class="modal-header">
             <h2 class="modal-title">Agregar nuevo producto</h2>
+            <span class="modal-header__descripcion">Completa la información del producto.</span>
             <button class="modal-close" id="btn-close-product">X</button>
         </header>
         
@@ -422,15 +428,15 @@
                     </select>
                 </div>
                 <div class="datos-modal-producto">
-                    <fieldset>
+                    <fieldset class="modal-radios">
                         <legend>¿Este producto es un extra?</legend>
-                        <div>
-                            <input type="radio" name="extraA" value="1">
-                            <label for="extra-si">Si</label>
+                        <div class="modal-radios__opcion">
+                            <input type="radio" name="extraA" value="1" id="extraA-si">
+                            <label for="extraA-si">Sí</label>
                         </div>
-                        <div>
-                            <input type="radio" name="extraA" value="0" checked>
-                            <label for="extra-no">No</label>
+                        <div class="modal-radios__opcion">
+                            <input type="radio" name="extraA" value="0" id="extraA-no" checked>
+                            <label for="extraA-no">No</label>
                         </div>
                     </fieldset>
 
@@ -471,6 +477,7 @@
 
         <header class="modal-header">
             <h2 class="modal-title">Editar producto</h2>
+            <span class="modal-header__descripcion">Modifica los datos del producto seleccionado.</span>
             <button class="modal-close" id="btn-close-product-edit">X</button>
         </header>
         
@@ -493,26 +500,21 @@
                     <input type="number" name="" id="number-price-edit"  placeholder="Ejemplo: 50.99">
                 </div>
                 <div class="datos-modal-producto">
-                    <span>Meta diaria</span>
-                    <input type="number" name="META" id="number-meta"  placeholder="Ejemplo: 500" disabled>
-                    <center><p style="color: red;">No disponible actualmente</p></center>
-                </div>
-                <div class="datos-modal-producto">
                     <span>Categoria</span>
                     <select name="categoria" id="content-categorias-list-edit">
                         <!-- AQUI IRAN LOS DATOS DE CATEGORIAS -->
                     </select>
                 </div>
                 <div class="datos-modal-producto">
-                    <fieldset>
+                    <fieldset class="modal-radios">
                         <legend>¿Este producto es un extra?</legend>
-                        <div>
+                        <div class="modal-radios__opcion">
                             <input type="radio" name="extra" value="1" id="checked-si-rad">
-                            <label for="extra-si">Si</label>
+                            <label for="checked-si-rad">Sí</label>
                         </div>
-                        <div>
-                            <input type="radio" name="extra" value="0" id="checked-no-rad">
-                            <label for="extra-no">No</label>
+                        <div class="modal-radios__opcion">
+                            <input type="radio" name="extra" value="0" id="checked-no-rad" checked>
+                            <label for="checked-no-rad">No</label>
                         </div>
                     </fieldset>
 

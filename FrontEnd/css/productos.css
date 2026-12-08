@@ -557,6 +557,15 @@ td{
     padding: 0 2rem;
     text-align: center;
 }
+.modal-header__descripcion{
+    display: block;
+    margin: 0.25rem 0 0;
+    padding: 0 2rem;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
 .modal-content{
     padding: 1.5rem;
     max-height: 80vh;
@@ -641,6 +650,150 @@ input[type="radio"]{
     width: auto;
     margin: 0.4rem;
     margin-bottom: 16px;
+}
+
+/* Inputs de los modales: mismos estilos en texto, número, búsqueda y select. */
+.modal-content input[type="text"],
+.modal-content input[type="number"],
+.modal-content input[type="search"],
+.modal-content select{
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.6rem 0.85rem;
+  background-color: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  color: var(--text-color);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  box-shadow: none;
+}
+.modal-content input[type="text"]::placeholder,
+.modal-content input[type="number"]::placeholder,
+.modal-content input[type="search"]::placeholder{
+  color: var(--color-text-secondary);
+  opacity: 0.8;
+}
+.modal-content input[type="text"]:hover,
+.modal-content input[type="number"]:hover,
+.modal-content input[type="search"]:hover,
+.modal-content select:hover{
+  border-color: var(--primary-color);
+}
+.modal-content input[type="text"]:focus,
+.modal-content input[type="number"]:focus,
+.modal-content input[type="search"]:focus,
+.modal-content select:focus{
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--secondary-color);
+  outline: none;
+}
+.modal-content input:disabled{
+  background-color: var(--card-background-color);
+  color: var(--color-text-secondary);
+  border-style: dashed;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+.modal-content input[type="file"]{
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.45rem;
+  background-color: var(--background-color);
+  border: 1px dashed var(--border-color);
+  border-radius: 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+}
+.modal-content input[type="file"]::file-selector-button{
+  margin-right: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background-color: var(--primary-color);
+  color: var(--text-color);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.modal-content input[type="file"]::file-selector-button:hover{
+  filter: brightness(0.95);
+}
+.modal-content input[type="radio"]{
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}
+
+/* Radios de producto como opciones tipo pastilla */
+.modal-content .modal-radios{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 16px;
+  padding: 0.875rem;
+  background-color: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+}
+.modal-content .modal-radios legend{
+  flex: 1 1 100%;
+  padding: 0 0.25rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+.modal-content .modal-radios__opcion{
+  position: relative;
+  margin: 0;
+}
+.modal-content .modal-radios__opcion input[type="radio"]{
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.modal-content .modal-radios__opcion label{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 4.5rem;
+  padding: 0.5rem 0.9rem;
+  background-color: var(--card-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-color);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.modal-content .modal-radios__opcion label::before{
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: 50%;
+}
+.modal-content .modal-radios__opcion label:hover{
+  border-color: var(--primary-color);
+}
+.modal-content .modal-radios__opcion input[type="radio"]:checked + label{
+  background-color: var(--secondary-color);
+  border-color: var(--primary-color);
+  color: var(--text-color);
+  font-weight: 600;
+}
+.modal-content .modal-radios__opcion input[type="radio"]:checked + label::before{
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  box-shadow: inset 0 0 0 2px var(--card-background-color);
+}
+.modal-content .modal-radios__opcion input[type="radio"]:focus-visible + label{
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 fieldset{
     width: auto;

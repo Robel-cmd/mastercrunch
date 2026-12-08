@@ -46,6 +46,8 @@ function ajax(url) {
                 if (typeof initDetalleCatalogo === 'function') initDetalleCatalogo();
             }else if(url.includes('Cocina')) {
                 initCocina();
+            } else if(url.includes('Metas')) {
+                if (typeof initMetas === 'function') initMetas();
             }
         } else {
             console.error("Error en la petición AJAX. Estado:", this.status, "URL:", url);
